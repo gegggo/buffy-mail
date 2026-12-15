@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Buffy">
+<title>Buffy</title>
+<style>
+body{margin:0;padding:14px;font-family:-apple-system,Helvetica,Arial,sans-serif;background:#1c1c1e;color:#f2f2f7}
+h1{font-size:20px;margin:0 0 4px}
+p{font-size:13px;color:#98989f;margin:0 0 12px}
+textarea{width:100%;box-sizing:border-box;height:180px;font-size:17px;padding:10px;border-radius:8px;border:1px solid #3a3a3c;background:#2c2c2e;color:#fff;font-family:inherit}
+button{display:block;width:100%;margin-top:12px;padding:14px;font-size:18px;font-weight:600;border:0;border-radius:8px;background:#0a84ff;color:#fff}
+button:active{background:#0060df}
+</style>
+</head>
+<body>
+<h1>Buffy</h1>
+<p>Schreib was. Antwort kommt als Mail in deinen Posteingang.</p>
+<textarea id="t" placeholder="Deine Nachricht..."></textarea>
+<button id="b">Per Mail an Buffy senden</button>
+<script>
+var b=document.getElementById('b'),t=document.getElementById('t');
+b.onclick=function(){
+  var s=t.value.replace(/^\s+|\s+$/g,'');
+  if(!s){alert('Erst was schreiben.');return;}
+  window.location.href='mailto:l4mlein@gmail.com?subject=BUFFY&body='+encodeURIComponent(s);
+};
+</script>
+</body>
+</html>
