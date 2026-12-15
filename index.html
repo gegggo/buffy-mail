@@ -10,22 +10,54 @@
 body{margin:0;padding:14px;font-family:-apple-system,Helvetica,Arial,sans-serif;background:#1c1c1e;color:#f2f2f7}
 h1{font-size:20px;margin:0 0 4px}
 p{font-size:13px;color:#98989f;margin:0 0 12px}
-textarea{width:100%;box-sizing:border-box;height:180px;font-size:17px;padding:10px;border-radius:8px;border:1px solid #3a3a3c;background:#2c2c2e;color:#fff;font-family:inherit}
+textarea{width:100%;box-sizing:border-box;height:130px;font-size:17px;padding:10px;border-radius:8px;border:1px solid #3a3a3c;background:#2c2c2e;color:#fff;font-family:inherit}
 button{display:block;width:100%;margin-top:12px;padding:14px;font-size:18px;font-weight:600;border:0;border-radius:8px;background:#0a84ff;color:#fff}
 button:active{background:#0060df}
+.pick{display:block;width:100%;box-sizing:border-box;margin-top:12px;padding:12px;font-size:16px;text-align:center;border-radius:8px;background:#2c2c2e;color:#0a84ff;border:1px solid #3a3a3c}
+#s{font-size:13px;color:#98989f;margin-top:8px;min-height:16px}
+#p{display:none;max-width:100%;margin-top:8px;border-radius:8px}
+input[type=file]{position:absolute;left:-9999px}
 </style>
 </head>
 <body>
 <h1>Buffy</h1>
 <p>Schreib was. Antwort kommt als Mail in deinen Posteingang.</p>
 <textarea id="t" placeholder="Deine Nachricht..."></textarea>
+<input type="file" id="f" accept="image/*">
+<label class="pick" for="f">Bild wählen</label>
+<div id="s"></div>
+<img id="p">
 <button id="b">Per Mail an Buffy senden</button>
 <script>
-var b=document.getElementById('b'),t=document.getElementById('t');
+var b=document.getElementById('b'),t=document.getElementById('t'),f=document.getElementById('f'),p=document.getElementById('p'),s=document.getElementById('s');
+var imgData=null;
+f.onchange=function(e){
+  var file=e.target.files&&e.target.files[0];
+  if(!file)return;
+  imgData=null;p.style.display='none';s.innerHTML='Bild wird verkleinert...';
+  var fr=new FileReader();
+  fr.onload=function(){
+    var im=new Image();
+    im.onload=function(){
+      var max=640,w=im.width,h=im.height;
+      if(w>max||h>max){var r=Math.min(max/w,max/h);w=Math.round(w*r);h=Math.round(h*r);}
+      var c=document.createElement('canvas');c.width=w;c.height=h;
+      c.getContext('2d').drawImage(im,0,0,w,h);
+      var d=c.toDataURL('image/jpeg',0.5);
+      imgData=d.split(',')[1];
+      p.src=d;p.style.display='block';
+      s.innerHTML='Bild bereit: '+w+'x'+h+', etwa '+Math.round(imgData.length*0.75/1024)+' KB';
+    };
+    im.src=fr.result;
+  };
+  fr.readAsDataURL(file);
+};
 b.onclick=function(){
-  var s=t.value.replace(/^\s+|\s+$/g,'');
-  if(!s){alert('Erst was schreiben.');return;}
-  window.location.href='mailto:l4mlein@gmail.com?subject=BUFFY&body='+encodeURIComponent(s);
+  var txt=t.value.replace(/^\s+|\s+$/g,'');
+  if(!txt&&!imgData){alert('Erst was schreiben oder ein Bild wählen.');return;}
+  var body=txt;
+  if(imgData){body=(txt?txt+'\n\n':'')+'---IMG-START---\n'+imgData+'\n---IMG-END---';}
+  window.location.href='mailto:l4mlein@gmail.com?subject=BUFFY&body='+encodeURIComponent(body);
 };
 </script>
 </body>
